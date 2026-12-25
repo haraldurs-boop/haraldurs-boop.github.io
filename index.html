@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>haraldurs-boop — ARM64 Mainline Linux &amp; Embedded Hardening</title>
+  <meta name="description" content="Technical notes on ARM64 mainline Linux bring-up, embedded/network hardening, and low-level boot and hardware diagnostics on owned hardware.">
+  <link rel="canonical" href="https://haraldurs-boop.github.io/">
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; max-width: 740px; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.6; }
+    h1, h2 { font-size: 1.15rem; margin-top: 2rem; }
+    h1 { margin-top: 0; font-size: 1.35rem; }
+    ul { padding-left: 1.25rem; }
+    li { margin-bottom: 0.65rem; }
+    a { color: inherit; }
+    .meta { opacity: 0.75; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>haraldurs-boop</h1>
+    <p>ARM64 mainline Linux bring-up, embedded/network hardening, and low-level boot and hardware diagnostics on owned hardware.</p>
+  </header>
+
+  <main>
+    <h2>Public Repositories</h2>
+    <ul>
+      <li><a href="https://github.com/haraldurs-boop/ferdabeinir">ferdabeinir</a> — Pocket travel router on a bq Aquaris U2 (MSM8940) running mainline Linux 7.1 with static BusyBox: simultaneous <code>wcn36xx</code> uplink/AP, default-drop firewall, DNS-over-TLS, Tailscale kill-switch, and a fuel-gauge hang isolator.</li>
+      <li><a href="https://github.com/haraldurs-boop/openclaw-snapdragon-linux">openclaw-snapdragon-linux</a> — Scheduler/DVFS mitigations, systemd isolation, and a ~14 MB stdlib-only Python bridge for 24/7 mainline ARM64 Linux on SM8250 (Samsung Galaxy S20 FE 5G).</li>
+      <li><a href="https://github.com/haraldurs-boop/tab4-kiosk-boost">tab4-kiosk-boost</a> — Minimal ~100-line Android WebView kiosk app and host-side watchdog for a 2014 Samsung Galaxy Tab 4 (MSM8226, LineageOS 17.1).</li>
+      <li><a href="https://github.com/haraldurs-boop/linux/tree/pmi8994-fg-release-timeout">linux (pmi8994-fg-release-timeout)</a> — Fork of <code>msm89x7-mainline/linux</code> carrying a fix for the <code>pmi8994_fg</code> SRAM release timeout (<code>secs_to_jiffies</code> -&gt; <code>msecs_to_jiffies</code>).</li>
+    </ul>
+
+    <h2>Scope &amp; Contact</h2>
+    <p>All measurements, kernel workarounds, and hardening scripts are tested strictly on owned hardware in reproducible setups.</p>
+    <p class="meta">GitHub: <a href="https://github.com/haraldurs-boop">github.com/haraldurs-boop</a> | Contact: <a href="mailto:haraldurs@gmail.com">haraldurs@gmail.com</a></p>
+  </main>
+</body>
+</html>
