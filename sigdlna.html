@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sigdlna — a DLNA server in 900 lines of freestanding C for a no-MMU Linux 2.4 media player</title>
+  <meta name="description" content="Five from-scratch problems solved while turning a 2009 Sigma EM8623 media player into a DLNA server: running native bFLT code on a no-MMU ARMv4T, rooting it without flashing, routing around closed vendor blobs, writing a server with no libc/malloc/fork/64-bit division, and making real smart TVs play.">
+  <link rel="canonical" href="https://haraldurs-boop.github.io/sigdlna.html">
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; max-width: 740px; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.6; }
+    h1, h2, h3 { line-height: 1.3; }
+    h1 { font-size: 1.35rem; margin: 0 0 .4rem; }
+    h2 { font-size: 1.15rem; margin-top: 2.2rem; }
+    h3 { font-size: 1rem; margin-top: 1.4rem; }
+    a { color: inherit; }
+    code { font-size: 0.9em; }
+    pre { overflow-x: auto; padding: 0.8rem 1rem; border: 1px solid; border-radius: 6px; font-size: 0.82rem; line-height: 1.45; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+    th, td { border: 1px solid; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    .meta { opacity: 0.75; font-size: 0.9rem; }
+    blockquote { margin: 1.2rem 0; padding: 0.4rem 0 0.4rem 1rem; border-left: 3px solid; opacity: 0.9; }
+    hr { opacity: 0.3; margin: 2.2rem 0; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>sigdlna: a DLNA server in ~900 lines of freestanding C for a no-MMU Linux&nbsp;2.4 media player</h1>
+  <p class="meta">
+    2026-12-25 · <a href="https://github.com/haraldurs-boop/sigdlna">github.com/haraldurs-boop/sigdlna</a> · GPL-3.0<br>
+    Status: validated under <code>qemu-arm</code>; bring-up on the physical unit and on the TVs is in progress.
+  </p>
+</header>
+
+<main>
+<p>
+The <strong>Sarotech Abigs DVP-570X</strong> is a networked media player from around 2009, built on a
+<strong>Sigma Designs EM8623</strong> SoC. The goal was mundane: let the TVs in the house play the movies
+that live on the player's internal 1&nbsp;TB disk. The <em>interesting</em> part is the target. The EM8623
+is an <strong>ARMv4T core with no MMU</strong>, running a vendor <strong>Linux 2.4.22</strong> from 2009,
+whose root filesystem ships <strong>no C library at all</strong>, and whose entire video pipeline sits
+behind undocumented, unobtainable vendor blobs.
+</p>
+<p>
+DLNA itself is not the hard part. Getting <em>anything we wrote</em> to run on this box, reversibly and
+safely, and then getting a real LG and a real Philips TV to browse and play from it — that required solving
+five separate problems more or less from scratch. This is a write-up of those five.
+</p>
+
+<h2>1. Can we run our own code at all?</h2>
+<p>
+User programs on this device are <strong>bFLT</strong> flat binaries (no ELF loader, no dynamic linker,
+no MMU to give each process its own address space). There is a convenient hook: at boot,
+<code>/home/admin</code> <code>chmod&nbsp;755</code>s and runs <code>/mnt/hd0/saro_sys/hdplayer.sta</code>
+— the GUI player — straight off the internal disk, which is plain NTFS and writable from any PC. Replace
+that one file and you run first.
+</p>
+<p>
+Two things made the first binary refuse to run until they were understood:
+</p>
+<ul>
+  <li><strong>OABI syscalls.</strong> The 2.4 kernel wants the old ARM calling convention, where the
+  syscall number is encoded in the instruction: <code>swi 0x900000 + nr</code>. Build with
+  <code>-mabi=apcs-gnu</code> and talk to the kernel through inline <code>swi</code> stubs.</li>
+  <li><strong>Big-endian relocations.</strong> The flat loader expects bFLT relocation and pointer words
+  in <em>big-endian</em>, even though the CPU runs little-endian. A stock <code>arm-none-eabi-gcc</code>
+  plus the <code>elf2flt</code> project's <code>elf2flt -a -r</code> happens to emit exactly this. That one
+  detail is the difference between "runs" and "segfaults on the first pointer."</li>
+</ul>
+<p>
+The recipe, then, is: freestanding (<code>-ffreestanding -nostdlib</code>), ARMv4, OABI, link with the
+bundled <code>elf2flt</code> linker script, convert with <code>elf2flt</code>, and grow the stack with
+<code>flthdr -s</code>. A 232-byte launcher that simply <code>execve()</code>s <code>/bin/sh</code> was the
+proof that native code of our own was running on the hardware for the first time.
+</p>
+
+<h2>2. Root without a flash gamble</h2>
+<p>
+With the exec hook understood, a root shell is almost free — and, crucially, <strong>reversible and
+flash-free</strong>. We keep a copy of the real player and drop in our own bFLT at
+<code>hdplayer.sta</code> that starts BusyBox <code>telnetd</code> and then <code>exec</code>s the real
+player. No soldering, no firmware write, no bricking risk; to undo it you copy one file back over USB.
+</p>
+<p>
+The wrinkle is that the root filesystem is a <strong>RAM ramdisk unpacked from flash at every boot</strong>:
+anything written to <code>/etc</code> is gone on the next power cycle. So a small boot script re-creates the
+account on each boot — add the pty devices to <code>/etc/securetty</code> (BusyBox <code>login</code> checks
+it), write a password hash into the volatile <code>/etc/shadow</code>, and start
+<code>telnetd -l /bin/login</code>. The result is an <em>authenticated</em> shell, not an open backdoor —
+and the stock firmware's own root-equivalent backdoor (an FTP account, uid&nbsp;0, shipped with an empty
+password) gets closed in the same script.
+</p>
+<p>
+A note on a dead end, because it cost real time: the obvious path, the player's built-in FTP server, is a
+trap. It is a Troll-FTPd that answers every login with <code>530 Sorry</code>. Offline disassembly showed
+why: the GUI writes the configured password into <code>/tmp/ftpuser</code> <em>without</em> running it
+through <code>crypt()</code>, while the server compares with <code>crypt()</code> — so no password can ever
+match. FTP, as shipped, cannot be logged into at all. (Several earlier notes had the wrong function offsets;
+the only cure was to re-disassemble and label every result "confirmed", "strong evidence", or "unconfirmed".)
+</p>
+
+<h2>3. Don't fight the blobs — change the architecture</h2>
+<p>
+The seductive plan is to port a modern kernel: then you get modern Wi-Fi dongles, a real userspace, maybe a
+real media server. The reality check: the EM8623 has <strong>no MMU</strong>, and that is permanent silicon —
+no kernel makes <code>fork()</code> or glibc appear. There is <strong>no source</strong> for Sigma's IDE and
+video-decode blocks. A new kernel is a large, uncertain reverse-engineering project whose main prize —
+hardware video decode — is exactly the part you would <em>lose</em> by leaving the vendor kernel.
+</p>
+<p>
+The insight that dissolved the problem: the goal is <strong>TVs playing the files</strong>, which makes the
+device a <strong>server</strong>, not a player. The TV does the decoding. So the closed video blobs — the one
+thing a new kernel would break — become <strong>irrelevant</strong>. You don't crack the threshold; you route
+around it. Keep the stock 2.4 kernel (its disk, Ethernet and NFS-client already work), change nothing in the
+kernel, and add exactly one userspace program. Everything below becomes a consequence of that decision.
+</p>
+
+<h2>4. A server with nothing underneath it</h2>
+<p>
+"Add one userspace program" sounds easy until you count what isn't there. There is no C library on the
+device, and you cannot even link the compiler's own support library. Each missing piece forced a specific
+choice:
+</p>
+<table>
+  <tr><th>Missing / constraint</th><th>Consequence &amp; fix</th></tr>
+  <tr><td>No <code>fork()</code> (no MMU)</td><td>One process, <code>select()</code> + non-blocking sockets, a fixed array of client slots in <code>.bss</code>. No per-connection processes, no <code>malloc</code>.</td></tr>
+  <tr><td>No C library on the device</td><td>Everything is a raw OABI syscall (<code>socketcall</code>, <code>_llseek</code>, <code>getdents64</code>, …) plus hand-written string/number/XML helpers.</td></tr>
+  <tr><td>Can't link <code>libgcc</code></td><td>The toolchain's <code>libgcc</code> is EABI5; our code is OABI/EABI0 and won't merge. So: <strong>no 64-bit division anywhere.</strong> Integer parsing uses shifts (<code>v = (v&lt;&lt;3)+(v&lt;&lt;1)+d</code>); 64-bit→decimal uses <strong>double-dabble</strong> (binary-to-BCD by shift-and-add).</td></tr>
+  <tr><td>~4&nbsp;KiB bFLT stack, no MMU guard</td><td>A stray stack buffer silently corrupts the kernel/other memory. Every buffer is <code>static</code> (<code>.bss</code>); stack grown to 32&nbsp;KiB with <code>flthdr</code>.</td></tr>
+  <tr><td>Files &gt; 4&nbsp;GiB on a 32-bit 2.4 kernel</td><td><code>open(O_LARGEFILE)</code> (which is <code>0x20000</code> on ARM, not the x86 value) and <code>_llseek</code> for 64-bit offsets; all HTTP Range math in 64-bit.</td></tr>
+  <tr><td>ARMv4T unaligned access</td><td>The CPU doesn't fault on an unaligned 16/32-bit load — it silently rotates bytes. Never cast a network buffer to a struct; <code>memcpy</code> every multi-byte field.</td></tr>
+  <tr><td><code>SIGPIPE</code></td><td>A TV that aborts a Range probe mid-stream would silently kill the server. Every send uses <code>MSG_NOSIGNAL</code>.</td></tr>
+  <tr><td>No hardware to iterate on</td><td><code>qemu-arm</code> user mode emulates OABI <code>swi</code>, so the same freestanding build runs on a laptop and serves real HTTP. Discovery, SOAP, DIDL-Lite and a 5&nbsp;GiB sparse-file Range request were all verified before the binary ever touched the device.</td></tr>
+</table>
+<p>
+The streaming core is a slot state machine: a connection in "sending" state is the only one with its socket
+in the <code>select</code> write set, and each wake-up sends one bounded chunk and then yields — so a
+multi-gigabyte movie stream never starves SSDP discovery or a second client. The whole thing is one
+translation unit, no headers included, no dependencies, and it builds to about a 24&nbsp;KiB flat binary.
+</p>
+
+<h2>5. Making real TVs actually play</h2>
+<p>
+A spec-correct DLNA server is not the same as one that two specific consumer TVs will browse and play from.
+The behaviours that actually mattered on <strong>LG webOS</strong> and <strong>Philips Titan&nbsp;OS</strong>
+native DLNA browsers:
+</p>
+<ul>
+  <li><strong>The TV trusts the server's order.</strong> Both send an empty <code>SortCriteria</code> and
+  display children in the order returned. NTFS <code>readdir</code> is effectively random, which makes a
+  season of episodes unwatchable. Fix: sort server-side — folders first, then a <em>natural</em> compare so
+  <code>S01E2</code> precedes <code>S01E10</code>.</li>
+  <li><strong>Titles are shown verbatim</strong>, so they are cleaned server-side: the <code>&lt;title&gt;</code>
+  from a sibling Kodi <code>.nfo</code> if present (XML-unescaped, then re-escaped for DIDL), otherwise the
+  filename with the extension and release tags (<code>1080p</code>, <code>x264</code>, <code>DVDRip</code>…)
+  stripped.</li>
+  <li><strong>Discovery quirks:</strong> LG ignores a server that lacks
+  <code>&lt;dlna:X_DLNADOC&gt;DMS-1.50&lt;/dlna:X_DLNADOC&gt;</code>; the UUID is derived from the NIC MAC so
+  the server doesn't appear as a new "ghost" device on every reboot; <code>ConnectionManager</code> must be
+  advertised alongside <code>ContentDirectory</code>; and a <code>HEAD</code> must return exactly the headers
+  a <code>GET</code> would, because the TVs probe with <code>HEAD</code> first.</li>
+  <li><strong>Seeking</strong> needs <code>DLNA.ORG_OP=01</code> in the <code>res</code> <code>protocolInfo</code>
+  and a <code>size</code> attribute; without them the TVs refuse to scrub.</li>
+  <li><strong>Posters render on items but not on folders.</strong> So a genre folder that contains exactly one
+  movie file (ignoring small "sample" files) is <em>flattened</em> into the movie item itself, carrying the
+  folder's <code>poster.jpg</code> as both <code>upnp:albumArtURI</code> and a second JPEG <code>res</code>
+  (served from <code>/art/&lt;id&gt;.jpg</code>). The genre view becomes a wall of posters instead of a column
+  of identical folder icons.</li>
+  <li>And, learned the hard way from compatibility notes: keep <code>upnp:class</code> to plain
+  <code>object.item.videoItem</code> and <code>object.container.storageFolder</code> — "smarter" subclasses
+  make some TV browsers hide the item entirely.</li>
+</ul>
+
+<hr>
+
+<h2>Result</h2>
+<p>
+About 900 lines of freestanding C, zero external dependencies, building to a ~24&nbsp;KiB bFLT that drops onto
+the player's disk and is launched at boot next to an authenticated telnet shell. It scans the disk into a
+hierarchical UPnP tree, serves HTTP with correct Range behaviour for multi-gigabyte files, and is tuned for
+the TVs in question. The reversible disk-launch method means none of this risks the device: to revert, copy
+one file back.
+</p>
+<p>
+As of this writing it is fully validated under emulation; running on the physical EM8623 and confirming
+playback on the TVs is the current step, and this page will be updated when that is done. Code, build script,
+an offline <code>qemu-arm</code> test, and the reverse-engineering notes (hardware/bFLT, the root method, and a
+static analysis of the stock firmware-update path) are in the repository.
+</p>
+<p class="meta">
+Built through human–AI collaboration: a human directing the work, doing all physical hardware handling and
+decisions, and an AI coding assistant doing the reverse-engineering analysis and writing the code under review;
+a second AI model was consulted for DLNA/TV-compatibility and no-MMU architecture review. Everything was done on
+owned hardware.
+</p>
+<p class="meta">
+<a href="https://github.com/haraldurs-boop/sigdlna">Repository</a> ·
+<a href="https://github.com/haraldurs-boop">github.com/haraldurs-boop</a>
+</p>
+</main>
+</body>
+</html>
