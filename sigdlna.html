@@ -28,7 +28,7 @@
   <h1>sigdlna: a DLNA server in ~900 lines of freestanding C for a no-MMU Linux&nbsp;2.4 media player</h1>
   <p class="meta">
     2026-12-25 · <a href="https://github.com/haraldurs-boop/sigdlna">github.com/haraldurs-boop/sigdlna</a> · GPL-3.0<br>
-    Status: validated under <code>qemu-arm</code>; bring-up on the physical unit and on the TVs is in progress.
+    Status: running on real EM8623 hardware (Sarotech Abigs DVP-570X) and confirmed on a Philips Titan OS TV (720p H.264 MKV/AVI playback, &gt;4&nbsp;GiB HTTP Range).
   </p>
 </header>
 
@@ -182,8 +182,7 @@ the TVs in question. The reversible disk-launch method means none of this risks 
 one file back.
 </p>
 <p>
-As of this writing it is fully validated under emulation; running on the physical EM8623 and confirming
-playback on the TVs is the current step, and this page will be updated when that is done. Code, build script,
+Running on the physical Sarotech Abigs DVP-570X over the LAN is now confirmed: SSDP discovery, browsing, DIDL-Lite, posters, and &gt;4&nbsp;GiB HTTP Range (verified past the 2&nbsp;GiB and 4&nbsp;GiB marks) all work, and a Philips Titan OS TV discovers the server and plays 720p H.264 MKV/AVI directly from it. Testing on real hardware also surfaced one bug the emulator did not — SSDP <code>M-SEARCH</code> replies — now fixed. Code, build script,
 an offline <code>qemu-arm</code> test, and the reverse-engineering notes (hardware/bFLT, the root method, and a
 static analysis of the stock firmware-update path) are in the repository.
 </p>
