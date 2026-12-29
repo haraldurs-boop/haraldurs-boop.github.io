@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal &amp; Research Framework | haraldurs.is-a.dev</title>
+  <meta name="description" content="Operational boundaries and Icelandic/EEA statutory framework for independent embedded Linux, hardware interoperability, and defensive security research.">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1b1f23;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --accent: #0969da;
+      --callout-bg: #f6f8fa;
+      --code-bg: #f6f8fa;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --fg: #e6edf3;
+        --muted: #8b949e;
+        --border: #30363d;
+        --accent: #58a6ff;
+        --callout-bg: #161b22;
+        --code-bg: #161b22;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2.5rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      font-size: 16px;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    h1, h2, h3 {
+      line-height: 1.3;
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.9rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    h2 {
+      font-size: 1.35rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+    h3 { font-size: 1.08rem; }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0.75rem 0 1.5rem;
+    }
+    .meta span {
+      display: inline-block;
+      margin-right: 1.25rem;
+    }
+    .callout {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--accent);
+      padding: 0.9rem 1.1rem;
+      margin: 1.25rem 0;
+      border-radius: 0 4px 4px 0;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.35em;
+      border-radius: 4px;
+    }
+    ul, ol { padding-left: 1.35rem; }
+    li { margin-bottom: 0.5rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.93rem;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+    }
+    th { background: var(--callout-bg); }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Legal &amp; Research Framework</h1>
+      <div class="meta">
+        <span><strong>Jurisdiction:</strong> Iceland (EEA)</span>
+        <span><strong>Contact:</strong> <a href="mailto:haraldur@haraldurs.is-a.dev">haraldur@haraldurs.is-a.dev</a></span>
+        <span><strong>Repositories:</strong> <a href="https://github.com/haraldurs-boop">github.com/haraldurs-boop</a></span>
+        <span><strong>Updated:</strong> December 2026</span>
+      </div>
+      <div class="callout">
+        <strong>Scope of this notice:</strong> This page sets out the operational boundaries and the Icelandic and European (EEA) statutory framework governing all public embedded Linux, hardware interoperability, networking, and defensive security projects published under <code>haraldurs.is-a.dev</code> and <code>github.com/haraldurs-boop</code>, to the extent applicable to each project. It documents my own compliance practices and is <strong>not</strong> legal advice to third parties.
+      </div>
+    </header>
+
+    <section id="scope">
+      <h2>1. Operational Scope &amp; Hard Boundaries</h2>
+      <p>All public source code, configuration guides, technical write-ups, and diagnostic measurements follow five hard rules:</p>
+      <ol>
+        <li><strong>Personally owned hardware only:</strong> All low-level diagnostics, mainline kernel bring-up, kiosk optimization, and system hardening are conducted exclusively on devices I lawfully own and physically possess. No third-party devices, accounts, or networks are targeted.</li>
+        <li><strong>Non-persistent experimentation where applicable:</strong> Boot-stage and hardware-bring-up experiments on closed-ecosystem devices are designed to remain strictly RAM-only and non-persistent, avoiding permanent writes to vendor storage or system partitions.</li>
+        <li><strong>No redistribution of proprietary binaries or keys:</strong> Public repositories contain only independently authored source code, configuration files, measurement logs (<code>usbmon</code>, <code>udevadm</code>, serial UART captures), and architectural notes. No proprietary firmware images, vendor binaries, extracted strings, or cryptographic keys are hosted or redistributed.</li>
+        <li><strong>Compliant wireless, network, and camera operation:</strong> Repurposed wireless devices (such as Linux-based travel routers and headless ARM64 servers) operate within CE-marked hardware limits and compliant Icelandic/European regulatory domains (<code>IS</code>/<code>EU</code>), strictly on personally controlled networks and private spaces.</li>
+        <li><strong>Independent open-source publication:</strong> Repositories are published independently under their respective open-source licenses (which govern downstream use), without placing commercial hardware or software products on the market. No tools designed for copyright infringement, DRM bypass on protected media, or unauthorized system access are developed, marketed, or distributed.</li>
+      </ol>
+    </section>
+
+    <section id="project-applicability">
+      <h2>2. Applicability Across Projects</h2>
+      <p>This framework applies across all public repositories on <code>github.com/haraldurs-boop</code> according to each project's technical scope:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Project category</th>
+            <th>Primary statutory areas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ARM64 boot &amp; hardware diagnostics</strong><br>(RAM-only bring-up, <code>m1n1</code>, <code>usbmon</code>/UART)</td>
+            <td>General Penal Code (owned-device boundary), Software Copyright &amp; Interoperability (Act No. 73/1972; Directives 2009/24/EC &amp; 2001/29/EC), Trade Secrets (Act No. 131/2020; Directive (EU) 2016/943).</td>
+          </tr>
+          <tr>
+            <td><strong>Embedded networking &amp; travel routers</strong><br>(e.g. <code>ferdabeinir</code>: Wi-Fi AP+STA, captive portal, ad blocking, camera watch)</td>
+            <td>Electronic Communications &amp; Radio Equipment (Act No. 70/2022; Regulation No. 944/2019; Directive 2014/53/EU), Communications Secrecy (Act No. 70/2022, Art. 88), Data Protection &amp; Electronic Surveillance (Act No. 90/2018; GDPR; Rules No. 50/2023; <em>Ryneš</em>).</td>
+          </tr>
+          <tr>
+            <td><strong>Headless Linux servers &amp; agent bridges</strong><br>(e.g. <code>openclaw-snapdragon-linux</code>)</td>
+            <td>Software Copyright &amp; open-source publication outside commercial product distribution, Radio Equipment limits, and European open-source / personal-use carve-outs (CRA, Revised PLD, AI Act).</td>
+          </tr>
+          <tr>
+            <td><strong>Android kiosk &amp; system utilities</strong><br>(e.g. <code>tab4-kiosk-boost</code>)</td>
+            <td>Software Copyright (independently authored code on owned hardware without vendor binary redistribution) and European open-source carve-outs (CRA, Revised PLD).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="icelandic-eea-law">
+      <h2>3. Applicable Icelandic &amp; EEA Statutory Framework</h2>
+      <p>Research conducted in Iceland is governed by Icelandic statutes and EU legal acts incorporated into the Agreement on the European Economic Area (EEA), interpreted homogeneously in light of relevant case law of the Court of Justice of the European Union (CJEU).</p>
+
+      <h3>3.1 Criminal Law &amp; Computer Offenses</h3>
+      <p>Iceland's computer-offense provisions in the <a href="https://www.althingi.is/lagas/nuna/1940019.html">General Penal Code, Act No. 19/1940</a> (aligned with the Council of Europe Budapest Convention on Cybercrime, including via Act No. 74/2006 and Act No. 8/2021) protect the systems, data, and privacy of <strong>others</strong> against unauthorized interference, not lawful research by an owner on their own hardware:</p>
+      <ul>
+        <li><strong>Unauthorized access (Art. 229) &amp; Privacy (Art. 228):</strong> Art. 229(1) penalizes obtaining unauthorized access to computer data or programs belonging to <em>others</em> (<em>gögnum eða forritum annarra</em>), with an explicit justification carve-out in Art. 229(2) based on public or private interests. Art. 228 likewise protects the private affairs of another person.</li>
+        <li><strong>Computer interference (Art. 249a &amp; Art. 243):</strong> Art. 249a addresses unlawful alteration, addition, or destruction of computer hardware, data, or programs affecting computer processing. Because it sits in Chapter XXVI, <strong>Art. 243</strong> expressly restricts punishability to acts committed for financial gain (<em>í auðgunarskyni</em>).</li>
+        <li><strong>Property &amp; data damage (Art. 257(1)):</strong> Protects property of another and penalizes unauthorized transmission, alteration, addition, deletion, or destruction of computer data or programs. Lawful experimentation on personally owned devices falls outside the provision.</li>
+        <li><strong>Public communications disruption (Art. 176):</strong> Applies only to unlawful acts causing material disruption to public postal, telephone, or broadcasting operations.</li>
+      </ul>
+      <p><em>EEA note:</em> EU Directive 2013/40/EU on attacks against information systems is an EU justice and home affairs instrument and is not incorporated into the EEA Agreement; Iceland's multilateral criminal-law alignment rests on the Budapest Convention as implemented in Act No. 19/1940.</p>
+
+      <h3>3.2 Software Copyright, Study, Interoperability &amp; RAM Execution</h3>
+      <p>Computer programs are protected under Art. 1(4) and Art. 2 of the <a href="https://www.althingi.is/lagas/nuna/1972073.html">Icelandic Copyright Act, Act No. 73/1972</a>, implementing <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009L0024">Directive 2009/24/EC</a> (<a href="https://www.efta.int/eea-lex/32009l0024">EEA-Lex</a>, JCD No. 039/2011, in force 2 April 2011) and <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32001L0029">Directive 2001/29/EC</a> (<a href="https://www.efta.int/eea-lex/32001l0029">EEA-Lex</a>, JCD No. 110/2004, in force 1 August 2005). Both statutes and EEA law establish mandatory user rights that cannot be overridden by standard license agreements (EULAs):</p>
+      <ul>
+        <li><strong>Right to observe, study, and test (Act No. 73/1972, Art. 11a(2)–(3); Directive 2009/24/EC, Art. 5(3) &amp; Art. 8(2)):</strong> A lawful user may, without authorization from the rightholder, observe, study, or test the functioning of a computer program to determine its underlying ideas and principles while performing entitled acts of use. Contractual terms contrary to this right are void. In <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=ecli:ECLI:EU:C:2012:259">Case C-406/10, <em>SAS Institute</em> (2 May 2012)</a>, the CJEU confirmed that program functionality, programming languages, and data file formats are not protected forms of expression.</li>
+        <li><strong>Interoperability &amp; decompilation (Act No. 73/1972, Art. 42a(2)–(4); Directive 2009/24/EC, Art. 6 &amp; Art. 8(2)):</strong> Reproduction and decompilation are permitted without consent where indispensable to obtain information necessary to achieve interoperability of an independently created program (such as a mainline Linux kernel or open-source bootloader) with other programs, provided the user is lawful, the information is not readily available, and the work is confined to necessary parts. This right cannot be waived by contract.</li>
+        <li><strong>Error correction (Act No. 73/1972, Art. 42a(1); Directive 2009/24/EC, Art. 5(1)):</strong> In <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=ecli:ECLI:EU:C:2021:811">Case C-13/20, <em>Top System</em> (6 October 2021)</a>, the CJEU held that a lawful acquirer may decompile all or part of a program where necessary to correct errors affecting its operation without meeting the stricter conditions of Art. 6, subject to applicable contractual terms.</li>
+        <li><strong>Volatile RAM execution (Directive 2009/24/EC, Art. 1(1)–(3)):</strong> In <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=ecli:ECLI:EU:C:2024:887">Case C-159/23, <em>Sony Computer Entertainment Europe v Datel</em> (17 October 2024)</a>, the CJEU ruled that variable data transferred by a protected program to RAM and used during its running falls outside the protection of Directive 2009/24/EC insofar as it does not enable the program to be reproduced or subsequently created.</li>
+        <li><strong>Technological protection measures &amp; cryptography carve-out:</strong>
+          <ul>
+            <li><strong>Computer programs (Act No. 73/1972, Art. 50a; Directive 2009/24/EC, Art. 7(1)(c)):</strong> Restricts only putting into circulation or possessing <em>for commercial purposes</em> devices or data whose <em>sole intended purpose</em> is facilitating unauthorized removal or circumvention of copy-protection mechanisms.</li>
+            <li><strong>General DRM &amp; cryptography research (Act No. 73/1972, Art. 50b(5)–(6); Directive 2001/29/EC, Art. 6 &amp; Recitals 48, 50):</strong> General anti-circumvention provisions expressly <strong>do not apply to the protection of computer programs</strong> (Art. 50b(5); Recital 50) and <strong>do not hinder research into cryptography</strong> (Art. 50b(6); Recital 48). In <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=ecli:ECLI:EU:C:2014:25">Case C-355/12, <em>Nintendo v PC Box</em> (23 January 2014, paras. 25, 30)</a>, the CJEU confirmed that Art. 6 applies only to preventing acts requiring copyright authorization and must respect proportionality toward legitimate non-infringing uses.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>3.3 Trade Secrets &amp; Lawful Reverse Engineering</h3>
+      <p>Under Art. 3(1)(b) of the <a href="https://www.althingi.is/lagas/nuna/2020131.html">Act on Trade Secrets, Act No. 131/2020</a>, implementing Art. 3(1)(b) of <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016L0943">Directive (EU) 2016/943</a> (<a href="https://www.efta.int/eea-lex/32016l0943">EEA-Lex</a>, JCD No. 091/2019, in force 1 January 2021), acquiring technical information is expressly <strong>lawful</strong> when obtained by observation, study, disassembly, or testing of a product or object made available to the public or lawfully in the possession of the acquirer free from any legally valid duty to limit acquisition. Any work performed under separate confidentiality agreements is strictly segregated under Art. 4(3)(b)–(c) of Act No. 131/2020.</p>
+
+      <h3>3.4 Wireless Equipment &amp; Communications Secrecy</h3>
+      <p>Networking and wireless projects (such as <code>ferdabeinir</code> and headless mobile servers) are operated in compliance with the <a href="https://www.althingi.is/lagas/nuna/2022070.html">Electronic Communications Act, Act No. 70/2022</a> and <a href="https://island.is/reglugerdir/nr/0944-2019">Regulation No. 944/2019 on Radio Equipment</a> (last amended 14 June 2025), implementing <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014L0053">Directive 2014/53/EU (RED)</a> (<a href="https://www.efta.int/eea-lex/32014l0053">EEA-Lex</a>, JCD No. 089/2016, in force 1 January 2017) and <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0030">Delegated Regulation (EU) 2022/30</a> (<a href="https://www.efta.int/eea-lex/32022r0030">EEA-Lex</a>, JCD No. 317/2022, in force 10 December 2022):</p>
+      <ul>
+        <li><strong>Spectrum &amp; conformity (Act No. 70/2022, Arts. 26, 27(1), 30(2); Directive 2014/53/EU, Art. 3(2)):</strong> License-exempt wireless operation remains strictly within CE-marked hardware limits, harmonized <code>IS</code>/<code>EU</code> frequency bands and transmit power ceilings, and without harmful interference.</li>
+        <li><strong>Confidentiality of communications (Act No. 70/2022, Art. 88, Arts. 103–104):</strong> Storing, intercepting, or monitoring electronic communications without informed user consent or statutory authority is prohibited. Any packet capture, DNS filtering, or captive-portal testing is restricted strictly to personally controlled networks and traffic.</li>
+      </ul>
+
+      <h3>3.5 Data Protection &amp; Electronic Surveillance (Camera &amp; Sensor Features)</h3>
+      <p>Projects incorporating camera monitoring or local telemetry (such as the camera-watch mode in <code>ferdabeinir</code>) are governed by the <a href="https://www.althingi.is/lagas/nuna/2018090.html">Act on Data Protection and the Processing of Personal Data, Act No. 90/2018</a>, implementing <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679">Regulation (EU) 2016/679 (GDPR)</a> (<a href="https://www.efta.int/eea-lex/32016r0679">EEA-Lex</a>, JCD No. 154/2018, in force 20 July 2018), alongside the Icelandic Data Protection Authority's Rules No. 50/2023 on Electronic Surveillance (<em>Reglur um rafræna vöktun</em>, as amended by Rules No. 1329/2025, published in <a href="https://www.stjornartidindi.is/">Stjórnartíðindi B</a>):</p>
+      <ul>
+        <li><strong>Purely personal/household boundary (Act No. 90/2018, Art. 4(2); GDPR, Art. 2(2)(c)):</strong> Personal use strictly within one's own private space falls outside the Act and GDPR.</li>
+        <li><strong>Public or shared spaces (Act No. 90/2018, Art. 14; Rules No. 50/2023):</strong> As confirmed by the CJEU in <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=ecli:ECLI:EU:C:2014:2428">Case C-212/13, <em>Ryneš</em> (11 December 2014)</a>, the household exemption does <em>not</em> apply if a camera monitors a public space. Camera-watch testing and personal deployment are therefore strictly confined to private spaces owned or lawfully occupied by the user, never public or shared areas without lawful basis, notice, and retention limits.</li>
+      </ul>
+    </section>
+
+    <section id="eu-scrutiny">
+      <h2>4. Broader European Context (EU Acts Under EEA Scrutiny)</h2>
+      <p>Four recent EU instruments shape the European legal environment for open-source software published outside commercial distribution, AI tooling, and vulnerability disclosure. As of December 2026, all four are marked EEA-relevant and remain <strong>under scrutiny for incorporation into the EEA Agreement</strong> (not yet binding domestic law in Iceland), yet their open-source and personal-use carve-outs align closely with how these repositories are published:</p>
+      <ul>
+        <li><strong>Cyber Resilience Act, <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R2847">Regulation (EU) 2024/2847</a> (<a href="https://www.efta.int/eea-lex/32024r2847">EEA-Lex</a>), Recitals 18–19:</strong> Clarifies that free and open-source software not monetized by its author and published on open repositories by individuals outside a commercial activity does not constitute making a product available on the market.</li>
+        <li><strong>Revised Product Liability Directive, <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L2853">Directive (EU) 2024/2853</a> (<a href="https://www.efta.int/eea-lex/32024l2853">EEA-Lex</a>), Art. 2(2):</strong> Expressly excludes free and open-source software developed or supplied outside the course of a commercial activity from strict product liability.</li>
+        <li><strong>NIS 2 Directive, <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555">Directive (EU) 2022/2555</a> (<a href="https://www.efta.int/eea-lex/32022l2555">EEA-Lex</a>), Art. 12(1):</strong> Establishes national CSIRT coordinators to act as trusted intermediaries for coordinated vulnerability disclosure (CVD) between independent researchers and vendors.</li>
+        <li><strong>AI Act, <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">Regulation (EU) 2024/1689</a> (<a href="https://www.efta.int/eea-lex/32024r1689">EEA-Lex</a>), Art. 2(10) &amp; Art. 2(12):</strong> Excludes obligations for natural persons using AI systems in purely personal non-professional activities (Art. 2(10)) and excludes AI systems released under free and open-source licenses unless placed on the market or put into service as high-risk or prohibited/transparency-regulated systems under Art. 5 or Art. 50 (Art. 2(12)).</li>
+      </ul>
+    </section>
+
+    <section id="disclosure">
+      <h2>5. Coordinated Vulnerability Disclosure &amp; Non-Statutory Boundaries</h2>
+      <ul>
+        <li><strong>Coordinated disclosure:</strong> Any exploitable security vulnerability discovered in third-party open-source or commercial software is reported privately to the relevant maintainer, vendor security team, or national CSIRT coordinator (such as CERT-IS) rather than published unpatched. Security inquiries: <a href="mailto:haraldur@haraldurs.is-a.dev">haraldur@haraldurs.is-a.dev</a>.</li>
+        <li><strong>Hardware warranties:</strong> Modifying boot configurations or running alternative operating systems on consumer hardware is undertaken solely at the owner's risk and may void vendor warranties.</li>
+        <li><strong>Third-party hosting policies:</strong> Public code hosting and cloud services operate under their own Terms of Service and non-EEA notice-and-takedown frameworks (such as US DMCA § 1201). Keeping repositories strictly free of proprietary binaries, vendor keys, and circumvention-only tooling ensures alignment with both EEA law and platform terms.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Maintained at <a href="https://haraldurs.is-a.dev">haraldurs.is-a.dev</a> &middot; Contact: <a href="mailto:haraldur@haraldurs.is-a.dev">haraldur@haraldurs.is-a.dev</a></p>
+    </footer>
+  </main>
+</body>
+</html>
